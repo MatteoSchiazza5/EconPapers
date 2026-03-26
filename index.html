@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECONPAPERS — Biblioteca Personale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --ink: #1a1410;
+    --muted: #7a6f60;
+    --accent: #b5470b;
+    --accent2: #2b5c8a;
+    --border: #d4c9b4;
+    --card: #fdfaf4;
+    --tag-bg: #e8e0d0;
+    --highlight: #fff8e7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 2px solid var(--ink);
+    padding: 2rem 2.5rem 1.5rem;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .logo span {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  .count-badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    background: var(--ink);
+    color: var(--bg);
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Search */
+  .search-wrap {
+    position: relative;
+    max-width: 480px;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 0.6rem 1rem 0.6rem 2.2rem;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.9rem;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrap input:focus {
+    border-color: var(--accent2);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  /* Nav tabs */
+  .nav-tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: none;
+    flex-wrap: wrap;
+  }
+
+  .nav-tab {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.45rem 1rem;
+    border: 1.5px solid var(--border);
+    border-right: none;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .nav-tab:last-child { border-right: 1.5px solid var(--border); }
+  .nav-tab:first-child { border-radius: 3px 0 0 3px; }
+  .nav-tab:last-child { border-radius: 0 3px 3px 0; }
+
+  .nav-tab.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+
+  .nav-tab:hover:not(.active) {
+    background: var(--tag-bg);
+    color: var(--ink);
+  }
+
+  /* Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 160px);
+  }
+
+  /* Sidebar */
+  .sidebar {
+    border-right: 1.5px solid var(--border);
+    padding: 1.5rem 1rem;
+    position: sticky;
+    top: 160px;
+    height: fit-content;
+    max-height: calc(100vh - 160px);
+    overflow-y: auto;
+  }
+
+  .sidebar-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .sidebar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+    padding: 0 0.3rem;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.3rem 0.5rem;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--ink);
+    transition: background 0.1s;
+  }
+
+  .sidebar-item:hover { background: var(--tag-bg); }
+  .sidebar-item.active {
+    background: var(--accent2);
+    color: white;
+  }
+
+  .sidebar-item.active .sidebar-count { color: rgba(255,255,255,0.7); }
+
+  .sidebar-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  /* Main content */
+  .main {
+    padding: 1.5rem 2rem;
+  }
+
+  .results-info {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 1.2rem;
+    letter-spacing: 0.03em;
+  }
+
+  .results-info span { color: var(--accent); font-weight: 500; }
+
+  /* Paper cards */
+  .papers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .paper-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 4px;
+    padding: 0.9rem 1.1rem;
+    transition: border-color 0.15s, transform 0.1s;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .paper-card:hover {
+    border-color: var(--accent2);
+    transform: translateX(3px);
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .paper-title {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 0.4rem;
+  }
+
+  .paper-title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .paper-title a:hover { color: var(--accent2); }
+
+  .paper-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.45rem;
+    border-radius: 2px;
+    background: var(--tag-bg);
+    color: var(--muted);
+  }
+
+  .tag.cat0 { background: #fde8d8; color: #8b3a0e; }
+  .tag.cat1 { background: #d8e8f5; color: #1a4a7a; }
+  .tag.cat2 { background: #d8f5e8; color: #1a6a3a; }
+  .tag.cat3 { background: #f5d8f0; color: #6a1a60; }
+  .tag.cat4 { background: #f5f0d8; color: #6a5a1a; }
+
+  .no-results {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--muted);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+  }
+
+  mark {
+    background: #ffe066;
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  /* Search results count */
+  .search-active .sidebar { opacity: 0.6; pointer-events: none; }
+
+  @media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; border-right: none; border-bottom: 1.5px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">Econ<span>Papers</span></div>
+    <span class="count-badge" id="total-count">243 papers</span>
+  </div>
+  <div style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search" placeholder="Cerca per titolo, autore, tema…" autocomplete="off">
+    </div>
+  </div>
+  <div class="nav-tabs" id="nav-tabs">
+    <button class="nav-tab active" data-cat="ALL">Tutti</button>
+    <button class="nav-tab" data-cat="ECONHISTORY">Econ History</button>
+    <button class="nav-tab" data-cat="MACRO">Macro</button>
+    <button class="nav-tab" data-cat="PUBLIC ECONOMICS">Pubblica</button>
+    <button class="nav-tab" data-cat="MICRO">Micro</button>
+    <button class="nav-tab" data-cat="FINANCE">Finance</button>
+    <button class="nav-tab" data-cat="__MISC__">Varie</button>
+  </div>
+</div>
+
+<div class="layout" id="layout">
+  <div class="sidebar" id="sidebar">
+    <div id="sidebar-content"></div>
+  </div>
+  <div class="main">
+    <div class="results-info" id="results-info"></div>
+    <div class="papers-list" id="papers-list"></div>
+  </div>
+</div>
+
+<script>
+const PAPERS = [{"title": "Monetary Union, institutions and financial market integration: Italy, 1862–1905", "url": "https://docenti-deps.unisi.it/leandroconte/wp-content/uploads/sites/27/2018/04/Tocove-EHH40-4.pdf", "path": ["ECONHISTORY", "ITALIA", "ETA' LIBERALE"]}, {"title": "THE GEOGRAPHY OF INNOVATION IN ITALY, 1861-1913: EVIDENCE FROM PATENT DATA", "url": "https://ehes.org/conferences/ehes2015/papers/Nuvolari_Vasta.pdf", "path": ["ECONHISTORY", "ITALIA", "ETA' LIBERALE"]}, {"title": "THE ORIGINS OF THE ITALIAN REGIONAL DIVIDE: EVIDENCE FROM REAL WAGES, 1861-1913", "url": "https://www.siecon.org/sites/default/files/oldfiles/uploads/2017/04/Vasta.pdf", "path": ["ECONHISTORY", "ITALIA", "ETA' LIBERALE"]}, {"title": "BETWEEN CONSTRAINTS AND OPPORTUNITIES: BIG ITALIAN BUSINESS AND AUTARKY, 1934-1943", "url": "https://flore.unifi.it/retrieve/4a2ea7cb-61c5-4c05-95d1-ddd1cc61c45f/Between%20constraints%20and%20opportunities.pdf", "path": ["ECONHISTORY", "ITALIA", "VENTENNIO FASCISTA"]}, {"title": "A Noi! Income Inequality and Italian Fascism: Evidence from Labour and Top Income Shares - Gabbuti", "url": "https://amdec.it/wp-content/uploads/2018/06/gabbuti-paper-de-cecco.pdf", "path": ["ECONHISTORY", "ITALIA", "VENTENNIO FASCISTA"]}, {"title": "Gli economisti e il corporativismo nell’Italia fascista - Bini 1981", "url": "https://media.fupress.com/files/pdf/24/9462/25964", "path": ["ECONHISTORY", "ITALIA", "VENTENNIO FASCISTA"]}, {"title": "Measuring bank failures in interwar Italy: sources and methods for a comparative account - Molteni 2020", "url": "https://ora.ox.ac.uk/objects/uuid:fc1895fb-20c7-477f-9676-6cd53185fdae/files/rjs956g69d", "path": ["ECONHISTORY", "ITALIA", "VENTENNIO FASCISTA"]}, {"title": "Why Italy’s Season of Economic Liberalism Did Not Last on JSTOR", "url": "https://www.jstor.org/stable/48617838?seq=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "The Golden Age and the Second Globalization in Italy - Crafts e Magnani", "url": "https://www.bancaditalia.it/pubblicazioni/quaderni-storia/2011-0017/QSEn_17.pdf", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "The Distribution of Personal Income in Post-War Italy: Source Description, Data Quality, and the Time Pattern of Inco...", "url": "https://www.bancaditalia.it/pubblicazioni/temi-discussione/1999/1999-0350/tema_350_99.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Italy, 1860-1940: A Little-Known Success Story", "url": "https://www.jstor.org/stable/pdf/2597973.pdf?refreqid=fastly-default%3Abc11a7e641d301a48527a679c268d27d&ab_segments=&initiator=&acceptTC=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "150 years of the Italian economy, 1861–2010", "url": "https://www.tandfonline.com/doi/epdf/10.1080/13545710903465507?needAccess=true", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "A Historical Reconstruction of Capital and Labour in Italy, 1861-2013", "url": "https://www.bancaditalia.it/pubblicazioni/quaderni-storia/2016-0037/QSE-37.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Innovation and Foreign Technology in Italy, 1861-2011", "url": "https://www.bancaditalia.it/pubblicazioni/quaderni-storia/2011-0007/qsen_07.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Long-run trends in Italian productivity", "url": "https://www.bancaditalia.it/pubblicazioni/qef/2017-0406/QEF_406.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "PRODUCTIVITY IN ITALY: PERFORMANCE AND DETERMINANTS", "url": "https://www.bancaditalia.it/pubblicazioni/relazione-annuale/capitoli-tematici/Productivity-in-Italy-2016.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Evoluzione territoriale della TFP: analisi dei dati delle società di capitali manifatturiere tra il 1995 e il 2015", "url": "https://www.bancaditalia.it/pubblicazioni/qef/2018-0438/QEF_438_18.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "A Comparative Perspective on Italy’s Human Capital Accumulation - Bertola, Sestito 2013", "url": "https://www.bancaditalia.it/pubblicazioni/quaderni-storia/2011-0006/Qse_06.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Zombie firms and the take-up of support measures during Covid-19 - Marco Pelosi, Giacomo Rodano and Enrico Sette 2021", "url": "https://www.bancaditalia.it/pubblicazioni/qef/2021-0650/QEF_650_21.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Public Debt and Economic Growth in Italy - Fabrizio Balassone, Maura Francese and Angelo Pace 2011", "url": "https://www.bancaditalia.it/pubblicazioni/quaderni-storia/2011-0011/QSEn_11.pdf?language_id=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Concorrenza e mercato nella cultura italiana: idee, norme, rappresentazioni - Gigliobianco, Giorgiantonio 2017", "url": "https://www.bancaditalia.it/pubblicazioni/altri-atti-convegni/2014-concorrenza-mercato-crescita/GIGLIOBIANCO-GIORGIANTONIO_EN.pdf", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "LIVING WITH HIGH PUBLIC DEBT, ITALY 1861­‐2018 - Bastasin, Mischitelli, Toniolo 2019", "url": "https://leap.luiss.it/wp-content/uploads/2022/09/WP11.19-Living-with-high-public-debt-Bastasin.Mischitelli.Toniolo-WP.pdf", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "The long decline of a leading economy: GDP in central and northern Italy, 1300–1913", "url": "https://www.researchgate.net/publication/227391274_The_long_decline_of_a_leading_economy_GDP_in_central_and_northern_Italy_1300-1913", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "What Drives the Urban Wage Premium? Evidence along the Wage Distribution", "url": "https://www.ub.edu/irea/working_papers/2012/201203.pdf", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Banca d’Italia - No. 22 - Convergence among Italian Regions, 1861-2011", "url": "https://www.bancaditalia.it/pubblicazioni/quaderni-storia/2011-0022/index.html?com.dotmarketing.htmlpage.language=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Banca d’Italia - No. 868 - The economic costs of organized crime: evidence from southern Italy", "url": "https://www.bancaditalia.it/pubblicazioni/temi-discussione/2012/2012-0868/index.html?com.dotmarketing.htmlpage.language=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "L'economia del Mezzogiorno postunitario. Ancora su dualismo e sviluppo on JSTOR", "url": "https://www.jstor.org/stable/23301667?seq=1", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "Persistent specialization and growth: The Italian land reform - ScienceDirect", "url": "https://www.sciencedirect.com/science/article/pii/S0014498325000865?dgcid=coauthor", "path": ["ECONHISTORY", "ITALIA", "DOPOGUERRA"]}, {"title": "tankona.fThe Pure and the Applied: Bourbakism Comes to Mathematical Economics | Weintraub, Mirowski", "url": "http://tankona.free.fr/weintraub1994.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Archiving the History of Economics on JSTOR", "url": "https://www.jstor.org/stable/2564807?seq=1", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "THE COLLAPSE OF INTERWAR VIENNA: OSKAR MORGENSTERN’S COMMUNITY, 1925 - 1950 | Robert Leonard", "url": "https://download.ssrn.com/10/02/25/ssrn_id1558950_code92732.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Factors of Urbanisation in the Nineteenth Century Developed Countries: A Descriptive and Econometric Analysisblue.lib...", "url": "https://deepblue.lib.umich.edu/bitstream/handle/2027.42/68656/10.1080_00420988620080351.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Constitutions and Commitment: The Evolution of Institutions Governing Public Choice in Seventeenth-Century England", "url": "http://pscourses.ucsd.edu/ps200b/North%20and%20Weingast%20-%20Constitutions%20and%20Commitment.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "INTERNATIONAL TRADE AND INSTITUTIONAL CHANGE: MEDIEVAL VENICE'S RESPONSE TO GLOBALIZATION", "url": "https://www.nber.org/system/files/working_papers/w18288/w18288.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "The rise and fall of Spain (1270–1850)", "url": "https://www.jstor.org/stable/pdf/42921512.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Understanding growth in Europe, 1700–1870: theory and evidence", "url": "https://bpb-us-e1.wpmucdn.com/sites.northwestern.edu/dist/3/1222/files/2016/06/Understanding-growth-in-Europe-1700-1870-theory-and-evidence-2009-2e60fcj.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Guilds in the middle ages", "url": "https://historyofeconomicthought.mcmaster.ca/renard/guilds.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Persistent but not consistent: The growth of national income in Holland 1347–1807 - ScienceDirect", "url": "https://www.sciencedirect.com/science/article/pii/S0014498311000611", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Seven Centuries of European Economic Growth and Decline", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/jep.29.4.227", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "The North's Empty Purse, 1861-1862 - Bray Hammond", "url": "https://www.jstor.org/stable/pdf/1846258.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "A new theory of guilds and european economic development - Hickson and Thompson", "url": "https://www.sciencedirect.com/science/article/pii/001449839190015B", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "Slavery and the British Industrial Revolution | Heblich, Redding and Voth", "url": "https://www.princeton.edu/~reddings/papers/SBIR_Paper.pdf", "path": ["ECONHISTORY", "HISTORY OF ECONTHOUGHT"]}, {"title": "SOCIAL SECURITY PROGRAMS AND RETIREMENT AROUND THE WORLD: THE RELATIONSHIP TO YOUTH EMPLOYMENT, INTRODUCTION AND SUMMARY", "url": "https://www.nber.org/system/files/working_papers/w14647/w14647.pdf", "path": ["MACRO", "SISTEMA PENSIONISTICO"]}, {"title": "An Exact Consumption-Loan Model of Interest with or without the Social Contrivance of Money - Samuelson", "url": "https://www.jstor.org/stable/pdf/1826989.pdf", "path": ["MACRO", "SISTEMA PENSIONISTICO"]}, {"title": "NATIONAL DEBT IN A NEOCLASSICAL GROWTH MODEL", "url": "https://www.aeaweb.org/aer/top20/55.5.1126-1150.pdf", "path": ["MACRO", "SISTEMA PENSIONISTICO"]}, {"title": "Pay-As-You-Go Social Security Systems: When the IRR Does Not Add Up | Fernandez-Villaverde", "url": "https://www.sas.upenn.edu/~jesusfv/Pensions_English.pdf", "path": ["MACRO", "SISTEMA PENSIONISTICO"]}, {"title": "THE DISTRIBUTION OF WEALTH AND FISCAL POLICY IN ECONOMIES WITH FINITELY LIVED", "url": "https://www.nber.org/system/files/working_papers/w14730/revisions/w14730.rev0.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Taxation and Innovation in the 20th Century", "url": "https://www.nber.org/system/files/working_papers/w24982/w24982.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "WEALTH DISTRIBUTION AND SOCIAL MOBILITY IN THE US: A QUANTITATIVE APPROACH", "url": "https://www.nber.org/system/files/working_papers/w21721/w21721.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "SKEWED WEALTH DISTRIBUTIONS: THEORY AND EMPIRICS", "url": "https://www.nber.org/system/files/working_papers/w21924/w21924.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "THE DISTRIBUTION OF WEALTH AND FISCAL POLICY IN ECONOMIES WITH FINITELY LIVED AGENTS", "url": "https://www.nber.org/system/files/working_papers/w14730/w14730.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "INCOME INEQUALITY IN THE UNITED STATES, 1913-1998 - Piketty, Saez", "url": "https://www.nber.org/system/files/working_papers/w8467/w8467.pdf?ncid=txtlnkusaolp00000603", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Top incomes in the long run of history - Atkinson, Piketty, Saez", "url": "https://www.nber.org/system/files/working_papers/w15408/w15408.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "A SCHUMPETERIAN MODEL OF TOP INCOME INEQUALITY", "url": "https://www.nber.org/system/files/working_papers/w20637/w20637.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Challenging the Empirical Contribution of Thomas Piketty’s Capital in the Twenty-First Century", "url": "https://download.ssrn.com/15/01/23/ssrn_id2554232_code2047488.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "THE WORLD DISTRIBUTION OF INCOME: FALLING POVERTY AND... CONVERGENCE, PERIOD", "url": "https://www.columbia.edu/~xs23/papers/pdfs/World_Income_Distribution_QJE.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Deciphering the Fall and Rise in the Net Capital Share: Accumulation or Scarcity?", "url": "https://www.brookings.edu/wp-content/uploads/2016/07/2015a_rognlie.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "schWhere is the Land of Opportunity? The Geography of Intergenerational Mobility in the United Statesolar.harvard.edu...", "url": "https://scholar.harvard.edu/files/hendren/files/mobility_geo.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "The Rise and Decline of General Laws of Capitalism - Acemoglu, Robinson", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/jep.29.1.3", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Taxation and the International Mobility of Inventors", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/aer.20150237", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Income Inequality, Equality of Opportunity, and Intergenerational Mobility", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/jep.27.3.79", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Heterogeneity and Persistence in Returns to Wealth - Fagereng - 2020 - Econometrica - Fagereng, Guiso et al.", "url": "https://onlinelibrary.wiley.com/doi/pdf/10.3982/ECTA14835?casa_token=3vOoIkeOj2sAAAAA%3A72x0Nz8kbwf3a-yXs3_CpaazPeyxijpsGes9-3OZQTy2q9MB4YqmfkwtI5CGn6bLsQ15_qUxxkIT8A", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Rich Pickings? Risk, Return, and Skill in Household Wealth | Bach, Calvet, and Sodini", "url": "https://www.hhs.se/contentassets/34a50ca99dba46879acca945996d2561/rich-pickings.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Skewed Wealth Distributions: Theory and Empirics | Benhabib and Bisin", "url": "https://bpb-us-e1.wpmucdn.com/wp.nyu.edu/dist/c/16384/files/2019/11/5.-BB-JelPub.pdf?bid=16384", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Simplified Distributional National Accounts - Piketty, Saez and Zucman", "url": "https://www.aeaweb.org/articles?id=10.1257/pandp.20191035", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Social Security and Trends in Wealth Inequality - CATHERINE - 2025 - The Journal of Finance - Catherine, Miller, Sarin", "url": "https://onlinelibrary.wiley.com/doi/10.1111/jofi.13440", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "The Distribution of Capital Gainsin the United States: A Comment | Splinter", "url": "https://www.davidsplinter.com/Splinter-2025-CapGains.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Tax the Rich? A Theory of Income and Wealth Inequality - Chari, Kehoe et al.", "url": "https://drive.google.com/file/d/15zhgBPmeOMEvkI3yi-4d-H2EvtlSzSHa/view", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "USE IT OR LOSE IT: EFFICIENCY AND REDISTRIBUTIONAL EFFECTS OF WEALTH TAXATION | Guvenen, Kamourov et al.", "url": "https://static1.squarespace.com/static/6246570e617f1d3daf55e1c1/t/6408ae539118547e91684642/1678290516220/GUVENEN-KAMBOUROV-KURUSCU-OCAMPO-CHEN-QJE-2023.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Wealth tax, entrepreneurship and market power | Cremonini", "url": "https://matteocremonini.github.io/papers/JMP_wealth_tax.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Behavioral Responses to Wealth Taxes: Evidence from Switzerland | Brulhart, Gruper et al.", "url": "https://www.aeaweb.org/articles?id=10.1257/pol.20200258", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "TAXING TOP WEALTH: MIGRATION RESPONSES AND THEIR AGGREGATE ECONOMIC IMPLICATIONS | Jacobsen, Kleven et al.", "url": "https://econ.lse.ac.uk/staff/clandais/cgi-bin/Articles/taxingtopwealth.pdf", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Bottom-Up Markup Fluctuations* | Burstein, Carvalho and Grassi", "url": "https://academic.oup.com/qje/article/140/4/2619/8169309?login=false&utm_source=advanceaccess&utm_campaign=qje&utm_medium=email", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "No meta-analytical effect of economic inequality on well-being or mental health | Nature", "url": "https://www.nature.com/articles/s41586-025-09797-z", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Income Inequality in the United States: Using Tax Data to Measure Long-Term Trends | Auten and Splinter", "url": "https://www.journals.uchicago.edu/doi/epdf/10.1086/728741", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "How Progressive is the U.S. Tax System? | Coleman and Weisbach", "url": "https://chicagounbound.uchicago.edu/cgi/viewcontent.cgi?article=1120&context=law_and_economics_wp", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "The Role of Unrealized Gains and Borrowing in the Taxation of the Rich| Fox and Liscow", "url": "https://repository.law.umich.edu/cgi/viewcontent.cgi?article=1397&context=law_econ_current", "path": ["MACRO", "IN/EQUALITY"]}, {"title": "Japan’s Debt Puzzle: Sovereign Wealth Fund from Borrowed Money", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/jep.20251452", "path": ["MACRO", "JAPAN"]}, {"title": "What about Japan? | Chien, Cole and Lustig", "url": "https://download.ssrn.com/2025/3/13/4620159.pdf", "path": ["MACRO", "JAPAN"]}, {"title": "Introduction to Economic Growth | Charles I. Jones, Dietrich Vollrath | download on Z-Library", "url": "https://1lib.sk/book/2924625/a4e361/introduction-to-economic-growth.html?ts=1302", "path": ["MACRO", "GROWTH", "LIBRI/INTRODUCTIONS"]}, {"title": "Innovation and Growth in the Global Economy | Gene M. Grossman, Elhanan Helpman | download on Z-Library", "url": "https://1lib.sk/book/1095041/7c616b/innovation-and-growth-in-the-global-economy.html", "path": ["MACRO", "GROWTH", "LIBRI/INTRODUCTIONS"]}, {"title": "Economic Growth | Robert J. Barro, Xavier Sala-i-Martin | download on Z-Library", "url": "https://1lib.sk/book/1162838/571056/economic-growth.html", "path": ["MACRO", "GROWTH", "LIBRI/INTRODUCTIONS"]}, {"title": "Endogenous Growth Theory | Philippe Aghion, Peter Howitt | download on Z-Library", "url": "https://1lib.sk/book/1003757/9a9bf8/endogenous-growth-theory.html", "path": ["MACRO", "GROWTH", "LIBRI/INTRODUCTIONS"]}, {"title": "Introduction to Modern Economic Growth | Daron Acemoglu | download on Z-Library", "url": "https://1lib.sk/book/665042/8df641/introduction-to-modern-economic-growth.html", "path": ["MACRO", "GROWTH", "LIBRI/INTRODUCTIONS"]}, {"title": "The Economics of Growth | Philippe Aghion, Peter W. Howitt | download on Z-Library", "url": "https://1lib.sk/book/1175324/e794a7/the-economics-of-growth.html", "path": ["MACRO", "GROWTH", "LIBRI/INTRODUCTIONS"]}, {"title": "Handbook of Economic Growth. Part 1 | Aghion P., Durlauf S.N. | download on Z-Library", "url": "https://1lib.sk/book/781830/8622be/handbook-of-economic-growth-part-1.html", "path": ["MACRO", "GROWTH", "LIBRI/INTRODUCTIONS"]}, {"title": "Lectures 2 and 3 - the Solow Growth Model.pdf", "url": "https://economics.mit.edu/sites/default/files/inline-files/Lectures%202%20and%203%20-%20the%20Solow%20Growth%20Model.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Solow Growth Model", "url": "https://www.albany.edu/~bd445/Economics_301_Intermediate_Macroeconomics_Slides_Spring_2014/Solow_Growth_Model.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Solow.pdf", "url": "https://pages.nyu.edu/debraj/Courses/Readings/Solow.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "04_Solow.pdf", "url": "https://coin.wne.uw.edu.pl/mbielecki/tree/2023_2024/Adv_Macro_IE/04_Solow.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "TECHNICAL CHANGE AND THE AGGREGATE PRODUCTION FUNCTION | Solow (1957)", "url": "https://www.jstor.org/stable/1926047?seq=1", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "A Contribution to the Theory of Economic Growth | Robert M. Solow", "url": "https://www.jstor.org/stable/1884513?seq=1", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "ON THE MECHANICS OF ECONOMIC DEVELOPMENT | Robert E. Lucas", "url": "https://pdf.sciencedirectassets.com/271711/1-s2.0-S0304393200X01407/1-s2.0-0304393288901687/main.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Growth, Distance to Frontier and Composition of Human Capital - Vandenbussche, Aghion, Meghir 2006", "url": "https://www.jstor.org/stable/pdf/40216090.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "A MODEL OF GROWTH THROUGH CREATIVE DESTRUCTION - Aghion, Howitt", "url": "https://www.nber.org/system/files/working_papers/w3223/w3223.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "THE RISE OF AMERICAN INGENUITY: INNOVATION AND INVENTORS OF THE GOLDEN AGE", "url": "https://www.nber.org/system/files/working_papers/w23047/w23047.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "What Do We Learn From Schumpeterian Growth Theory?", "url": "https://scholar.harvard.edu/files/aghion/files/what_do_we_learn_0.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Growth Diagnostics - Ricardo Hausmann, Dani Rodrik, and Andrés Velasco", "url": "https://growthlab.hks.harvard.edu/files/growthlab/files/growth-diagnostics.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "The Empirics of Growth: An Update", "url": "https://www.brookings.edu/wp-content/uploads/2003/06/2003b_bpea_bosworth.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Innovating Firms and Aggregate Innovation - Klette, Kortum", "url": "https://web.stanford.edu/~klenow/Klette%20and%20Kortum.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Growth through Heterogeneous Innovations", "url": "https://www.hbs.edu/ris/Publication%20Files/Akcigit_Kerr_JPE18_7e52c209-f0b7-4c14-b620-f2d053f818e6.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "A Contribution to the Theory of Economic Growth - Solow", "url": "http://piketty.pse.ens.fr/les/Solow1956.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "The Role of the IT Revolution in Knowledge Diffusion, Innovation and Reallocation", "url": "https://citeseerx.ist.psu.edu/document?repid=rep1&type=pdf&doi=101e205d1ae115e620a6455f16c48cf16c914d82", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Investment in Humans, Technological Diffusion, and Economic Growth.mx/doctorado/teorias-crecimiento-desarrollo/nelson...", "url": "https://www.depfe.unam.mx/doctorado/teorias-crecimiento-desarrollo/nelson_phelps_1966.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "General purpose technologies ‘Engines of growth’?", "url": "https://pdf.sciencedirectassets.com/271689/1-s2.0-S0304407600X00164/1-s2.0-030440769401598T/main.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Workers, Machines, and Economic Growth on JSTOR", "url": "https://www.jstor.org/stable/2586975?seq=1", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Population, Technology, and Growth: From Malthusian Stagnation to the Demographic Transition and Beyond", "url": "https://economics.brown.edu/sites/default/files/papers/1999-35.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "U.S. Economic Growth since 1870: One Big Wave? on JSTOR", "url": "https://www.jstor.org/stable/117092?seq=1", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Why Doesn't Capital Flow from Rich to Poor Countries? on JSTOR", "url": "https://www.jstor.org/stable/2006549?seq=1", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Increasing Returns and Long-Run Growth", "url": "https://www.jstor.org/stable/pdf/1833190.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "BANK CONCENTRATION AND SCHUMPETERIAN GROWTH: THEORY AND INTERNATIONAL EVIDENCE THEORY AND INTERNATIONAL EVIDENCE on J...", "url": "https://www.jstor.org/stable/26616214?seq=1", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "ARE IDEAS GETTING HARDER TO FIND?", "url": "https://www.nber.org/system/files/working_papers/w23782/w23782.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Institutions and the Origins of the Great Enrichment | Mokyr", "url": "https://link.springer.com/article/10.1007/s11293-016-9496-4", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "The Role of Entrepreneurship in US Job Creation and Economic Dynamism | Decker, Haltiwanger, Jarmin and Miranda", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/jep.28.3.3", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "PRODUCTIVITY AND MISALLOCATION IN GENERAL EQUILIBRIUM | DAVID REZZA BAQAEE AND EMMANUEL FARHI", "url": "https://watermark02.silverchair.com/qjz030.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "COMPETITION AND INNOVATION: AN INVERTED-U RELATIONSHIP | Aghion, Bloom, et al.", "url": "https://watermark02.silverchair.com/120-2-701.pdf", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "The Economic Implications of Learning by Doing | Kenneth J. Arrow", "url": "https://www.jstor.org/stable/2295952?seq=1", "path": ["MACRO", "GROWTH", "COURSES/LECTURES"]}, {"title": "Some Unpleasant Monetarist Arithmetics", "url": "https://core.ac.uk/download/pdf/6592131.pdf", "path": ["MACRO", "GROWTH"]}, {"title": "GOOD VERSUS BAD DEFLATION: LESSONS FROM THE GOLD STANDARD ERA", "url": "https://www.nber.org/system/files/working_papers/w10329/w10329.pdf", "path": ["MACRO", "GROWTH"]}, {"title": "The costs of deflations: a historical perspective", "url": "https://download.ssrn.com/15/03/18/ssrn_id2580289_code1109023.pdf", "path": ["MACRO", "GROWTH"]}, {"title": "How do central banks control inflation? A guide for the perplexed", "url": "https://personal.lse.ac.uk/reisr/papers/25-perplexed.pdf", "path": ["MACRO", "GROWTH"]}, {"title": "The Real Effects of Monetary Expansions: Evidence from a Large-scale Historical Experiment | Palma", "url": "https://watermark02.silverchair.com/rdab042.pdf", "path": ["MACRO", "GROWTH"]}, {"title": "Why Do People Dislike Inflation?", "url": "https://www.nber.org/system/files/chapters/c8881/c8881.pdf", "path": ["MACRO", "GROWTH"]}, {"title": "Real Effects of Monetary Expansions: Evidence from a Large-scale Historical Experiment | The Review of Economic Studi...", "url": "https://academic.oup.com/restud/article/89/3/1593/6375454?login=true", "path": ["MACRO", "GROWTH"]}, {"title": "The Impact of the Mariel Boatlift on the Miami Labor Market on JSTOR", "url": "https://www.jstor.org/stable/2523702?seq=1", "path": ["MACRO", "GROWTH"]}, {"title": "The Pure Theory of Public Expenditure on JSTOR", "url": "https://www.jstor.org/stable/1925895?seq=1", "path": ["PUBLIC ECONOMICS"]}, {"title": "Diagrammatic Exposition of a Theory of Public Expenditure on JSTOR", "url": "https://www.jstor.org/stable/1925849?seq=1", "path": ["PUBLIC ECONOMICS"]}, {"title": "A Multiple Theory of Budget Determination on JSTOR", "url": "https://www.jstor.org/stable/40909134?seq=1", "path": ["PUBLIC ECONOMICS"]}, {"title": "On the measurement of the utility of public works | Dupuit (1844)", "url": "https://competitionandappropriation.econ.ucla.edu/wp-content/uploads/sites/95/2016/08/On-the-Measurement-of-the-Utility-of-Public-Works-p.-255-283.pdf", "path": ["PUBLIC ECONOMICS"]}, {"title": "The General Welfare in Relation to Problems of Taxation and of Railway and Utility Rates on JSTOR", "url": "https://www.jstor.org/stable/1907054?seq=1", "path": ["PUBLIC ECONOMICS"]}, {"title": "Jean-Antoine Nicolas de Caritat, Marquis de CONDORCET [1743-1794], Discours préliminaire, Essai sur l'application de ...", "url": "https://classiques.uqam.ca/classiques/condorcet/Essai_application_discours_preliminaire/discours_preliminaire.html", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "THE MINISTRY OF PRODUCTION IN THE COLLECTIVIST STATE | Barone (1908)", "url": "https://www.jstor.org/stable/43828055?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "On The Economic Theory of Socialism | Lange", "url": "https://ia801408.us.archive.org/33/items/in.ernet.dli.2015.263328/2015.263328.On-The.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "Economic Calculation in the Socialist Commonwealth | von Mises", "url": "https://cdn.mises.org/Economic%20Calculation%20in%20the%20Socialist%20Commonwealth_Vol_2_3.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "Social Choice, Democracy, and Free Markets | James M. Buchanan", "url": "https://www.jstor.org/stable/1825570?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "A Reformulation of Certain Aspects of Welfare Economics | Bergson(1938)", "url": "https://www.jstor.org/stable/1881737?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "On the Concept of Social Welfare | Bergson(1954)", "url": "https://www.jstor.org/stable/1884448?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "A Reformulation of Certain Aspects of Welfare Economics on JSTOR", "url": "https://www.jstor.org/stable/1881737", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "Welfare Propositions of Economics and Interpersonal Comparisons of Utility | Kaldor (1939)", "url": "https://www.jstor.org/stable/2224835", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "The Foundations of Welfare Economics | Hicks", "url": "https://www.jstor.org/stable/pdf/2225023.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "The Valuation of the Social Income | Hicks(1940)", "url": "https://www.jstor.org/stable/2548691", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "A Model of General Economic Equilibrium | Von Neumann", "url": "http://piketty.pse.ens.fr/files/VonNeumann1945.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "GENERAL EQUILIBRIUM THEORY"]}, {"title": "LES FINS DU SYSTÈME ÉCONOMIQUE: UN ESSAI DE DÉFINITION OBJECTVE | Debreu (1949)", "url": "https://www.jstor.org/stable/24689705?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "GENERAL EQUILIBRIUM THEORY"]}, {"title": "On Equilibrium in Graham's Model of World Trade and Other Competitive Systems | McKenzie (1954)", "url": "https://www.jstor.org/stable/1907539?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "GENERAL EQUILIBRIUM THEORY"]}, {"title": "Existence of an Equilibrium for a Competitive Economy | Arrow, Debreu (1954)", "url": "https://www.jstor.org/stable/1907353?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "GENERAL EQUILIBRIUM THEORY"]}, {"title": "On the Existence of General Equilibrium for a Competitive Market | McKenzie (1959)", "url": "https://www.jstor.org/stable/1907777?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "GENERAL EQUILIBRIUM THEORY"]}, {"title": "Turnpike Theorems for a Generalized Leontief Model | McKenzie (1963)", "url": "https://www.jstor.org/stable/1910955?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "GENERAL EQUILIBRIUM THEORY"]}, {"title": "Value And Capital (second Edition) : J. R. Hicks : Free Download, Borrow, and Streaming | Hicks (1939)", "url": "https://archive.org/details/in.ernet.dli.2015.223876/mode/2up", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "GENERAL EQUILIBRIUM THEORY"]}, {"title": "On the Rationale of Group Decision-making | Black", "url": "https://www.jstor.org/stable/1825026?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "ON THE ROBUSTNESS OF MAJORITY RULE | Dasgupta, Maskin", "url": "https://scholar.harvard.edu/files/maskin/files/on_the_robustness_of_majority_rule_jeea.2008.6.5.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "Intransitive social indifference and the Arrow dilemma | Gibbard", "url": "https://link.springer.com/article/10.1007/s10058-014-0158-1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "How mathematical impossibility changed welfare economics:A history of Arrow’s impossibility theorem", "url": "https://pdf.sciencedirectassets.com/272588/1-s2.0-S0315086019X00026/1-s2.0-S0315086018300508/main.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "The Theory of Committees and Elections by Duncan Black and Committee Decisions with Complementary Valuation by Duncan...", "url": "https://link.springer.com/book/10.1007/978-94-011-4860-3", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "A Difficulty in the Concept of Social Welfare | Arrow", "url": "https://www.stat.uchicago.edu/~lekheng/meetings/mathofranking/ref/arrow.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "The Problem of Social Cost | Coase (1960)", "url": "https://www.jstor.org/stable/724810?searchText=&searchUri=&ab_segments=&searchKey=&refreqid=fastly-default%3A4d86c69742509541b1deec8e8a31c64c&initiator=recommender&seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "Cardinal Welfare, Individualistic Ethics, and Interpersonal Comparisons of Utility | Harsanyi 1955", "url": "https://www.jstor.org/stable/1827128?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "Can the Maximin Principle Serve as a Basis for Morality? A Critique of John Rawls's Theory | Harsanyi (1975)", "url": "https://www.jstor.org/stable/pdf/1959090.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "McLean, I., & Urken, A. B. (1995). Classics of social choice. Ann Abbor University of Michigan. - References - Scient...", "url": "https://www.scirp.org/reference/referencespapers?referenceid=825033", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "The Existence of Social Welfare Functions | Blau (1957)", "url": "https://www.jstor.org/stable/1910256?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE", "ARROW'S (IM)POSSIBILITY THEOREM"]}, {"title": "A Pure Theory of Local Expenditures | Tiebout (1956)", "url": "https://fbaum.unc.edu/teaching/PLSC541_Fall08/tiebout_1956.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "An Essay on Fiscal Federalism | Oates (1999)", "url": "https://fiscalfederalism.eu/wp-content/uploads/2020/05/ALLGEMEIN-Lit-1999-Oates-An-Essay-on-Fiscal-Federalism.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "Federalism and Fiscal Equity | Buchanan (1950)", "url": "https://www.jstor.org/stable/1808426?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "The Theory of Public Finance in a Federal System | Oates (1968)", "url": "https://www.jstor.org/stable/pdf/133460.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "The Principle of \"Fiscal Equivalence\": The Division of Responsibilities among Different Levels of Government | Olson ...", "url": "https://www.jstor.org/stable/1823700?seq=1", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "Decentralisation as an Incentive Scheme - Salmon (1987)", "url": "https://www.jstor.org/stable/pdf/23606131.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "Towards a Theory of Competitive Federalism | Breton (1987)", "url": "https://pdf.sciencedirectassets.com/271678/1-s2.0-S0176268087X80015/1-s2.0-S0176268087800149/main.pdf", "path": ["PUBLIC ECONOMICS", "WELFARE / SOCIAL CHOICE"]}, {"title": "Whither Game Theory? | Fudenberg, Levine (2016)", "url": "http://www.dklevine.com/archive/refs4786969000000001307.pdf", "path": ["MICRO", "GAME THEORY"]}, {"title": "Modeling Altruism and Spitefulness in Experiments | Levine (1995)", "url": "http://www.dklevine.com/papers/bilat.pdf", "path": ["MICRO", "GAME THEORY"]}, {"title": "The Common Good and the Open Society |Dupré", "url": "https://www.jstor.org/stable/pdf/1407612.pdf", "path": ["MICRO", "COMMON GOOD"]}, {"title": "The Design of Mechanisms for Resource Allocation | Hurwicz", "url": "https://www.jstor.org/stable/1817047?seq=1", "path": ["MICRO", "MECHANISM DESIGN"]}, {"title": "On the Concept and Possibility of Informational Decentralization | Hurwicz", "url": "https://www.jstor.org/stable/1823704?seq=1", "path": ["MICRO", "MECHANISM DESIGN"]}, {"title": "Methodological Individualism and Social Knowledge | Kenneth J. Arrow", "url": "https://www.jstor.org/stable/2117792?seq=1", "path": ["MICRO", "MECHANISM DESIGN"]}, {"title": "Friedrich von Hayek and mechanism design | Maskin", "url": "https://scholar.harvard.edu/files/maskin/files/friedrich_von_hayek_and_mechanism_design_e._maskin.pdf?utm_source=chatgpt.com", "path": ["MICRO", "MECHANISM DESIGN"]}, {"title": "Optimality and informational efficiency in resource allocation processes | Hurwicz", "url": "https://sci-hub.ru/https://www.cambridge.org/core/books/abs/studies-in-resource-allocation-processes/optimality-and-informational-efficiency-in-resource-allocation-processes/E446062E1A42E3BB898B159AAF6DCDAA", "path": ["MICRO", "MECHANISM DESIGN"]}, {"title": "The Valuation of Risk Assets and the Selection of Risky Investments in Stock Portfolios and Capital Budgets | Lintner", "url": "https://www.jstor.org/stable/1924119", "path": ["FINANCE", "CAPM"]}, {"title": "Capital Asset Prices: A Theory of Market Equilibrium under Conditions of Risk | Sharpe", "url": "https://www.jstor.org/stable/2977928?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "Jack Treynor's 'Toward a Theory of Market Value of Risky Assets' | Treynor", "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=628187", "path": ["FINANCE", "CAPM"]}, {"title": "Rational Markets: Yes or No? The Affirmative Case - Rubinstein", "url": "https://download.ssrn.com/0009/ssrn_id242259_code000925510.pdf", "path": ["FINANCE", "CAPM"]}, {"title": "Efficient Capital Markets: A Review of Theory and Empirical Work | Eugene F. Fama", "url": "https://www.jstor.org/stable/2325486?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "Portfolio Selection | Markowitz", "url": "https://www.jstor.org/stable/2975974?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "Mutual Fund Performance | Sharpe", "url": "https://www.jstor.org/stable/2351741?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "Liquidity Preference as Behavior Towards Risk | Tobin", "url": "https://www.jstor.org/stable/2296205?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "Safety First and the Holding of Assets | Roy", "url": "https://www.jstor.org/stable/1907413", "path": ["FINANCE", "CAPM"]}, {"title": "Efficient Capital Markets: A Review of Theory and Empirical Work | Fama", "url": "https://www.jstor.org/stable/2325486", "path": ["FINANCE", "CAPM"]}, {"title": "A critique of the asset pricing theory's tests Part I: On past and potential testability of the theory | Roll", "url": "https://www.sciencedirect.com/science/article/pii/0304405X77900095", "path": ["FINANCE", "CAPM"]}, {"title": "Do Investors Trade Too Much? | Odean", "url": "https://faculty.haas.berkeley.edu/odean/papers%20current%20versions/doinvestors.pdf", "path": ["FINANCE", "CAPM"]}, {"title": "A Portfolio of Nobel Laureates: Markowitz, Miller and Sharpe | Varian", "url": "https://www.jstor.org/stable/2138327?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "Portfolio Selection | Markowitz", "url": "https://www.jstor.org/stable/2975974", "path": ["FINANCE", "CAPM"]}, {"title": "The Cost of Capital, Corporation Finance and the Theory of Investment | Modigliani, Miller (1958)", "url": "https://www.jstor.org/stable/1809766?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "GREAT MOMENTS IN FINANCIAL ECONOMICS: II. MODIGLIANI–MILLER THEOREM | Rubinstein", "url": "https://joim.com/wp-content/uploads/emember/downloads/p0012.pdf", "path": ["FINANCE", "CAPM"]}, {"title": "The Market for \"Lemons\": Quality Uncertainty and the Market Mechanism | Akerlof (1970)", "url": "https://www.jstor.org/stable/1879431?seq=1", "path": ["FINANCE", "CAPM"]}, {"title": "Why Are Stabilizations Delayed?", "url": "https://www.jstor.org/stable/2006912?seq=1", "path": ["FINANCE"]}, {"title": "Entrepreneurship in Economic Theory on JSTOR", "url": "https://www.jstor.org/stable/1831798?seq=1", "path": ["FINANCE"]}, {"title": "Entrepreneurship: Productive, Unproductive, and Destructive - Baumol 1990", "url": "https://www.jstor.org/stable/pdf/2937617.pdf", "path": ["FINANCE"]}, {"title": "Culture and Institutions - Alesina, Giuliano 2015", "url": "https://www.jstor.org/stable/pdf/43927694.pdf", "path": ["FINANCE"]}, {"title": "Is the Crisis Problem Growing More Severe?", "url": "https://www.jstor.org/stable/3601034?seq=1", "path": ["FINANCE"]}, {"title": "Economic Progress and Declining Population Growth - Hansen", "url": "https://www.jstor.org/stable/pdf/1806983.pdf?refreqid=fastly-default%3A492fb3a0e33338c15e5a7192cb5d2be0&ab_segments=&initiator=&acceptTC=1", "path": ["FINANCE"]}, {"title": "The Dynamo and the Computer: An Historical Perspective on the Modern Productivity Paradox on JSTOR", "url": "https://www.jstor.org/stable/2006600?seq=1", "path": ["FINANCE"]}, {"title": "Dynamic Count Data Models of Technological Innovation on JSTOR", "url": "https://www.jstor.org/stable/2235494?seq=1", "path": ["FINANCE"]}, {"title": "Decentralization, Duplication, and Delay on JSTOR", "url": "https://www.jstor.org/stable/2937769?seq=1", "path": ["FINANCE"]}, {"title": "Learning and Capacity Expansion under Demand Uncertainty", "url": "https://www.jstor.org/stable/pdf/2297826.pdf", "path": ["FINANCE"]}, {"title": "DOES CULTURE AFFECT ECONOMIC OUTCOMES? - Guiso, Sapienza, Zingales 2006", "url": "https://www.nber.org/system/files/working_papers/w11999/w11999.pdf", "path": ["FINANCE"]}, {"title": "The Political Economy of Stimulus Transfers | NBER", "url": "https://www.nber.org/papers/w33973", "path": ["FINANCE"]}, {"title": "CULTURE, INSTITUTIONS & THE LONG DIVERGENCE - Bisin, Rubin, Seror, Verdier 2021", "url": "https://www.nber.org/system/files/working_papers/w28488/w28488.pdf", "path": ["FINANCE"]}, {"title": "THE AFTERMATH OF FINANCIAL CRISES - Reinhart, Rogoff 2009", "url": "https://www.nber.org/system/files/working_papers/w14656/w14656.pdf", "path": ["FINANCE"]}, {"title": "The Effect of Population Aging on Economic Growth, the Labor Force and Productivity | NBER", "url": "https://www.nber.org/papers/w22452", "path": ["FINANCE"]}, {"title": "WHO CREATES JOBS? SMALL VS. LARGE VS. YOUNG", "url": "https://www.nber.org/system/files/working_papers/w16300/w16300.pdf", "path": ["FINANCE"]}, {"title": "Measuring Gross Worker and Job Flows", "url": "https://www.nber.org/system/files/chapters/c8358/c8358.pdf", "path": ["FINANCE"]}, {"title": "LABOR MARKET FLUIDITY AND ECONOMIC PERFORMANCE", "url": "https://www.nber.org/system/files/working_papers/w20479/w20479.pdf", "path": ["FINANCE"]}, {"title": "COMPETITION AND INNOVATION: AN INVERTED U RELATIONSHIP", "url": "https://www.nber.org/system/files/working_papers/w9269/w9269.pdf", "path": ["FINANCE"]}, {"title": "The Role of Entrepreneurship in US Job Creation and Economic Dynamism", "url": "https://econweb.umd.edu/~haltiwan/jep_dhjm.pdf", "path": ["FINANCE"]}, {"title": "CONFRONTING THE ZOMBIES: POLICIES FOR PRODUCTIVITY REVIVAL - OECD", "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2017/12/confronting-the-zombies_1be47e60/f14fd801-en.pdf", "path": ["FINANCE"]}, {"title": "The Heterogeneous Impact of Market Size on Innovation: Evidence from French Firm-Level Exports", "url": "http://longtermproductivity.com/perso/ABLM.pdf", "path": ["FINANCE"]}, {"title": "Information Technology and Productivity: A Review of the Literature", "url": "http://ccs.mit.edu/papers/CCSWP202/", "path": ["FINANCE"]}, {"title": "Do we want these two to tango? On zombie firms and stressed banks in Europe - Manuela Storz, Michael Koetter, Ralph S...", "url": "https://www.ecb.europa.eu/pub/pdf/scpwps/ecb.wp2104.en.pdf", "path": ["FINANCE"]}, {"title": "Origins of Too-Big-to-Fail Policy - Nurisso, Prescott 2017", "url": "https://www.clevelandfed.org/publications/working-paper/2017/wp-1710-origins-of-too-big-to-fail-policy", "path": ["FINANCE"]}, {"title": "Is Our Current International Economic Environment Unusually Crisis Prone? - Bordo, Eichengreen 1999", "url": "https://www.rba.gov.au/publications/confs/1999/pdf/bordo-eichengreen.pdf", "path": ["FINANCE"]}, {"title": "Declining Business Dynamism in the United States: A Look at States and Metros", "url": "https://www.brookings.edu/wp-content/uploads/2016/06/declining_business_dynamism_hathaway_litan.pdf", "path": ["FINANCE"]}, {"title": "The Fall of the Labor Share and the Rise of Superstar Firms", "url": "https://scholar.harvard.edu/files/lkatz/files/adkpv-superstars-qje-manuscript-accepted-20191028.pdf", "path": ["FINANCE"]}, {"title": "Patent Rights, Product Market Reforms, and Innovation", "url": "https://scholar.harvard.edu/files/aghion/files/patent_rights.pdf", "path": ["FINANCE"]}, {"title": "Contestable Markets: An Uprising in the Theory of industry Structure", "url": "https://www.sfu.ca/~wainwrig/Econ400/Baumol-contestableMkts.pdf", "path": ["FINANCE"]}, {"title": "Spreading Knowledge across the World: Innovation Spillover through Trade Expansion", "url": "https://scholar.harvard.edu/files/aghion/files/spreading_knowledge_across_the_world.pdf", "path": ["FINANCE"]}, {"title": "Perfectly competitive innovation - Boldrin, Levine", "url": "https://pdf.sciencedirectassets.com/271711/1-s2.0-S0304393208X00030/1-s2.0-S0304393208000123/main.pdf", "path": ["FINANCE"]}, {"title": "The Case Against Patents - Boldrin, Levine", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/jep.27.1.3", "path": ["FINANCE"]}, {"title": "The Structure of Tariffs and Long-Term Growth", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/mac.2.4.158", "path": ["FINANCE"]}, {"title": "Credit constraints as a barrier to the entry and post-entry growth of firms", "url": "https://watermark.silverchair.com/economicpolicy22-0732.pdf", "path": ["FINANCE"]}, {"title": "Economic Progress and Declining Population Growth", "url": "https://www.jstor.org/stable/1806983?seq=1", "path": ["FINANCE"]}, {"title": "International R & D spillovers", "url": "https://pdf.sciencedirectassets.com/271652/1-s2.0-S0014292100X00086/1-s2.0-001429219400100E/main.pdf", "path": ["FINANCE"]}, {"title": "The International Diffusion of Technology: A New Approach and Some Facts", "url": "https://cverluise.github.io/assets/pdf/VerluiseBergeaud2019_draft.pdf", "path": ["FINANCE"]}, {"title": "Endogenous Political Institutions - Aghion, Alesina, Trebbi", "url": "https://scholar.harvard.edu/files/aghion/files/endog_pol_inst.pdf", "path": ["FINANCE"]}, {"title": "The Pure Theory of Public Expenditure - Paul Samuelson", "url": "https://courses.cit.cornell.edu/econ335/out/samuelson_pure.pdf", "path": ["FINANCE"]}, {"title": "Testing the Hayek hypothesis: Recent theoretical and experimental evidence | Omar Al-Ubaydli,Peter Boettke,Brian C. A...", "url": "https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0270489", "path": ["FINANCE"]}, {"title": "Do Increasing Markups Matter? Lessons from Empirical Industrial Organization | Steven Berry, Martin Gaynor, and Fiona...", "url": "https://pubs.aeaweb.org/doi/pdfplus/10.1257/jep.33.3.44", "path": ["FINANCE"]}, {"title": "A Theory of Oligopoly | George J. Stigler", "url": "https://home.uchicago.edu/~vlima/courses/econ201/Stigler.pdf", "path": ["FINANCE"]}, {"title": "Industry Structure, Market Rivalry, and Public Policy | Harold Demsetz", "url": "https://www.jstor.org/stable/724822?seq=1", "path": ["FINANCE"]}, {"title": "The Political Economy of the Rent-Seeking Society | Anne O. Krueger", "url": "https://assets.aeaweb.org/asset-server/files/9452.pdf", "path": ["FINANCE"]}, {"title": "THE ELECTORAL CONSEQUENCES OF LARGE FISCAL ADJUSTMENTS | Alesina, Carloni, Lecce (2011)", "url": "https://www.nber.org/system/files/working_papers/w17655/w17655.pdf", "path": ["FINANCE"]}, {"title": "HOW DOES PEER PRESSURE AFFECT EDUCATIONAL INVESTMENTS? | Bursztyn and Jensen", "url": "https://www.nber.org/system/files/working_papers/w20714/w20714.pdf", "path": ["FINANCE"]}, {"title": "A Market Interpretation of Treatment Effects | Minton, Mulligan (2024)", "url": "https://www.federalreserve.gov/econres/feds/files/2024096pap.pdf", "path": ["FINANCE"]}, {"title": "A Theory of Rational Addiction | Becker and Murphy", "url": "https://www.jstor.org/stable/1830469?seq=1", "path": ["FINANCE"]}, {"title": "Free Riding | Philippe Fontaine", "url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3A4D2691CB4133FD309F799BC6C92438/S1053837214000376a.pdf/free-riding.pdf", "path": ["FINANCE"]}, {"title": "Z-Library – the world’s largest e-book library. Your gateway to knowledge and culture.", "url": "https://1lib.sk/?ts=1252", "path": []}, {"title": "GRE General Test Content", "url": "https://www.ets.org/gre/test-takers/general-test/prepare/content.html", "path": []}];
+
+const CAT_COLORS = {
+  'ECONHISTORY': 0,
+  'MACRO': 1,
+  'PUBLIC ECONOMICS': 2,
+  'MICRO': 3,
+  'FINANCE': 4,
+};
+
+const CAT_LABELS = {
+  'ECONHISTORY': 'Econ History',
+  'MACRO': 'Macroeconomics',
+  'PUBLIC ECONOMICS': 'Public Economics',
+  'MICRO': 'Microeconomics',
+  'FINANCE': 'Finance',
+};
+
+const SUB_LABELS = {
+  'ITALIA': 'Italia',
+  'HISTORY OF ECONTHOUGHT': 'History of Econ Thought',
+  'SISTEMA PENSIONISTICO': 'Sistema Pensionistico',
+  'IN/EQUALITY': 'Inequality',
+  'GROWTH': 'Growth',
+  'JAPAN': 'Japan',
+  'WELFARE / SOCIAL CHOICE': 'Welfare / Social Choice',
+  "ARROW'S (IM)POSSIBILITY THEOREM": "Arrow's Theorem",
+  'GENERAL EQUILIBRIUM THEORY': 'General Equilibrium',
+  'GAME THEORY': 'Game Theory',
+  'COMMON GOOD': 'Common Good',
+  'MECHANISM DESIGN': 'Mechanism Design',
+  'CAPM': 'CAPM',
+};
+
+let activeCat = 'ALL';
+let activeSub = null;
+let searchQuery = '';
+
+function getTop(paper) {
+  return paper.path[0] || '__MISC__';
+}
+
+function getSub(paper) {
+  return paper.path[1] || null;
+}
+
+function highlight(text, query) {
+  if (!query) return escapeHtml(text);
+  const escaped = escapeHtml(text);
+  const re = new RegExp('(' + escapeRe(query) + ')', 'gi');
+  return escaped.replace(re, '<mark>$1</mark>');
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function escapeRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function getFilteredPapers() {
+  return PAPERS.filter(p => {
+    const top = getTop(p);
+    const sub = getSub(p);
+    
+    // Category filter
+    if (activeCat !== 'ALL') {
+      if (activeCat === '__MISC__') {
+        if (top !== '__MISC__' && Object.keys(CAT_LABELS).includes(top)) return false;
+      } else {
+        if (top !== activeCat) return false;
+      }
+    }
+    
+    // Subcategory filter
+    if (activeSub && sub !== activeSub) return false;
+    
+    // Search
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      return p.title.toLowerCase().includes(q);
+    }
+    
+    return true;
+  });
+}
+
+function renderSidebar() {
+  const container = document.getElementById('sidebar-content');
+  
+  // Get subs for current category
+  let papersInCat = PAPERS;
+  if (activeCat !== 'ALL' && activeCat !== '__MISC__') {
+    papersInCat = PAPERS.filter(p => getTop(p) === activeCat);
+  } else if (activeCat === '__MISC__') {
+    papersInCat = PAPERS.filter(p => !Object.keys(CAT_LABELS).includes(getTop(p)));
+  }
+  
+  // Count by sub
+  const subCounts = {};
+  papersInCat.forEach(p => {
+    const sub = getSub(p) || '—';
+    subCounts[sub] = (subCounts[sub] || 0) + 1;
+  });
+  
+  if (Object.keys(subCounts).length <= 1 && subCounts['—']) {
+    container.innerHTML = '<div style="color:var(--muted);font-size:0.8rem;padding:0.3rem;">Nessuna sottocategoria</div>';
+    return;
+  }
+  
+  let html = '<div class="sidebar-section">';
+  html += '<div class="sidebar-label">Sottocategoria</div>';
+  
+  // All
+  const totalCount = papersInCat.length;
+  html += `<div class="sidebar-item${activeSub === null ? ' active' : ''}" data-sub="__ALL__">
+    <span>Tutte</span>
+    <span class="sidebar-count">${totalCount}</span>
+  </div>`;
+  
+  Object.entries(subCounts).forEach(([sub, count]) => {
+    if (sub === '—') return;
+    const label = SUB_LABELS[sub] || sub;
+    const isActive = activeSub === sub;
+    html += `<div class="sidebar-item${isActive ? ' active' : ''}" data-sub="${escapeHtml(sub)}">
+      <span>${escapeHtml(label)}</span>
+      <span class="sidebar-count">${count}</span>
+    </div>`;
+  });
+  
+  html += '</div>';
+  container.innerHTML = html;
+  
+  container.querySelectorAll('.sidebar-item').forEach(el => {
+    el.addEventListener('click', () => {
+      const sub = el.dataset.sub;
+      activeSub = (sub === '__ALL__') ? null : sub;
+      render();
+    });
+  });
+}
+
+function renderPapers() {
+  const filtered = getFilteredPapers();
+  const list = document.getElementById('papers-list');
+  const info = document.getElementById('results-info');
+  
+  info.innerHTML = `Visualizzati <span>${filtered.length}</span> paper su ${PAPERS.length}`;
+  
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="no-results">Nessun risultato trovato.</div>';
+    return;
+  }
+  
+  list.innerHTML = filtered.map(p => {
+    const top = getTop(p);
+    const sub = getSub(p);
+    const subsub = p.path[2] || null;
+    const colorIdx = CAT_COLORS[top] ?? 0;
+    const catLabel = CAT_LABELS[top] || top;
+    const subLabel = sub ? (SUB_LABELS[sub] || sub) : null;
+    const subsubLabel = subsub ? (SUB_LABELS[subsub] || subsub) : null;
+    
+    let tags = `<span class="tag cat${colorIdx}">${escapeHtml(catLabel)}</span>`;
+    if (subLabel) tags += ` <span class="tag">${escapeHtml(subLabel)}</span>`;
+    if (subsubLabel) tags += ` <span class="tag">${escapeHtml(subsubLabel)}</span>`;
+    
+    return `<div class="paper-card">
+      <div class="paper-title">
+        <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener">${highlight(p.title, searchQuery)}</a>
+      </div>
+      <div class="paper-meta">${tags}</div>
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  renderSidebar();
+  renderPapers();
+}
+
+// Nav tabs
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    activeCat = tab.dataset.cat;
+    activeSub = null;
+    render();
+  });
+});
+
+// Search
+let searchTimeout;
+document.getElementById('search').addEventListener('input', e => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    searchQuery = e.target.value.trim();
+    render();
+  }, 200);
+});
+
+// Init
+render();
+</script>
+</body>
+</html>
